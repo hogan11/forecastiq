@@ -11,10 +11,10 @@
 
 ## Executive Summary
 
-ForecastIQ is a modern React application that brings prediction markets to monthly business reviews using Lean Management principles. The platform enables executives (CEO, COO, Program Managers) to create target-based predictions grounded in continuous improvement metrics, track progress through bowling charts, and generate A3 problem-solving reports when targets are missed.
+ForecastIQ is a modern React application that brings prediction markets to monthly business reviews using Lean Management principles. The platform enables executives (CEO, COO, Program Managers) to create target-based predictions grounded in continuous improvement metrics, and generate A3 problem-solving reports when targets are missed.
 
 **Core Value Proposition:**
-Transform monthly business reviews from status updates into data-driven forecasting exercises where prediction accuracy is measured, learned from, and continuously improved — with real-time anonymous voting that captures true team sentiment.
+Transform monthly business reviews from status updates into data-driven forecasting exercises where prediction accuracy is measured and learned from — with real-time anonymous voting that captures true team sentiment.
 
 **In-Meeting Workflow:**
 Real-time QR code voting during meetings to capture team sentiment instantly, followed by immediate A3 triggers for missed targets.
