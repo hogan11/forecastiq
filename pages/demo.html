@@ -1,0 +1,532 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Try It - Executive Prediction Market</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: #3b82f6; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #3b82f6; }
+        .cta-button {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .cta-button:hover { background: #2563eb; transform: translateY(-1px); }
+        
+        .page-header {
+            background: white;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        .page-header h1 { font-size: 2rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .page-header p { color: #64748b; }
+        
+        .demo-container {
+            display: grid;
+            grid-template-columns: 1fr 350px;
+            gap: 2rem;
+            max-width: 1200px;
+            margin: 2rem auto;
+            padding: 0 2rem;
+        }
+        
+        .markets-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .section-title {
+            font-size: 1.25rem;
+            color: #0f172a;
+            margin-bottom: 1rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        
+        .market-card {
+            background: #f8fafc;
+            border-radius: 10px;
+            padding: 1rem;
+            margin-bottom: 1rem;
+            cursor: pointer;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+        }
+        .market-card:hover { background: #f1f5f9; }
+        .market-card.active { border-color: #3b82f6; background: #eff6ff; }
+        .market-card h4 { font-size: 0.95rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .market-status {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .price-bar {
+            width: 100%;
+            height: 8px;
+            background: #e2e8f0;
+            border-radius: 4px;
+            overflow: hidden;
+        }
+        .price-fill {
+            height: 100%;
+            background: #3b82f6;
+            border-radius: 4px;
+            transition: width 0.5s ease;
+        }
+        .price-label {
+            font-size: 0.85rem;
+            color: #64748b;
+        }
+        .price-value {
+            font-weight: 600;
+            color: #0f172a;
+        }
+        
+        .trade-panel {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            height: fit-content;
+            position: sticky;
+            top: 100px;
+        }
+        .trade-panel h3 { font-size: 1.1rem; color: #0f172a; margin-bottom: 1rem; }
+        .selected-market {
+            background: #eff6ff;
+            padding: 0.75rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .selected-market span { font-size: 0.85rem; color: #64748b; }
+        .selected-market h4 { font-size: 1rem; color: #0f172a; }
+        
+        .trade-options {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 0.5rem;
+            margin-bottom: 1rem;
+        }
+        .trade-option {
+            padding: 0.75rem;
+            border-radius: 8px;
+            border: 2px solid #e2e8f0;
+            background: white;
+            cursor: pointer;
+            text-align: center;
+            transition: all 0.2s;
+        }
+        .trade-option:hover { border-color: #3b82f6; }
+        .trade-option.selected {
+            border-color: #3b82f6;
+            background: #eff6ff;
+        }
+        .trade-option span { display: block; font-size: 0.85rem; color: #64748b; }
+        .trade-option strong { font-size: 1.1rem; color: #0f172a; }
+        
+        .shares-section {
+            margin-bottom: 1rem;
+        }
+        .shares-section label { display: block; font-size: 0.85rem; color: #64748b; margin-bottom: 0.5rem; }
+        .shares-input {
+            width: 100%;
+            padding: 0.75rem;
+            border: 2px solid #e2e8f0;
+            border-radius: 8px;
+            font-size: 1rem;
+            margin-bottom: 0.5rem;
+        }
+        .shares-input:focus { outline: none; border-color: #3b82f6; }
+        .shares-info {
+            font-size: 0.8rem;
+            color: #64748b;
+        }
+        
+        .your-position {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .position-row {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 0.5rem;
+        }
+        .position-row:last-child { margin-bottom: 0; }
+        .position-label { color: #64748b; font-size: 0.9rem; }
+        .position-value { font-weight: 600; color: #0f172a; }
+        
+        .trade-button {
+            width: 100%;
+            padding: 0.75rem;
+            background: #3b82f6;
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+            margin-bottom: 0.5rem;
+        }
+        .trade-button:hover { background: #2563eb; }
+        .trade-button.sell { background: #ef4444; }
+        .trade-button.sell:hover { background: #dc2626; }
+        
+        .balance-display {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 0.75rem;
+            background: #f8fafc;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+        }
+        .balance-label { color: #64748b; font-size: 0.9rem; }
+        .balance-value { font-weight: 700; color: #22c55e; font-size: 1.25rem; }
+        
+        .portfolio-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .portfolio-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+        }
+        .portfolio-value {
+            font-size: 2rem;
+            font-weight: 700;
+            color: #0f172a;
+        }
+        
+        .portfolio-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 1rem;
+        }
+        .portfolio-card {
+            background: #f8fafc;
+            padding: 1rem;
+            border-radius: 8px;
+        }
+        .portfolio-card h5 { font-size: 0.9rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .portfolio-row {
+            display: flex;
+            justify-content: space-between;
+            font-size: 0.85rem;
+        }
+        .portfolio-label { color: #64748b; }
+        .portfolio-val { font-weight: 600; color: #0f172a; }
+        .portfolio-gain { color: #22c55e; }
+        .portfolio-loss { color: #ef4444; }
+        
+        .demo-notice {
+            background: #fef3c7;
+            border: 1px solid #f59e0b;
+            border-radius: 8px;
+            padding: 1rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+        .demo-notice-icon { font-size: 1.5rem; }
+        .demo-notice-text { color: #92400e; }
+        .demo-notice-text strong { display: block; margin-bottom: 0.25rem; }
+        
+        .instructions-section {
+            background: white;
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin: 2rem auto;
+            max-width: 1200px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .instructions-section h3 { margin-bottom: 1rem; color: #0f172a; }
+        .instruction-list { list-style: none; }
+        .instruction-list li {
+            padding: 0.5rem 0;
+            padding-left: 1.5rem;
+            position: relative;
+            color: #64748b;
+        }
+        .instruction-list li::before {
+            content: "→";
+            position: absolute;
+            left: 0;
+            color: #3b82f6;
+        }
+        
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3rem 2rem;
+            text-align: center;
+            margin-top: 4rem;
+        }
+        footer a { color: #3b82f6; text-decoration: none; }
+        
+        @media (max-width: 900px) {
+            .demo-container { grid-template-columns: 1fr; }
+            .trade-panel { position: static; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">ForecastIQ</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="demo.html" class="active">Demo</a></li>
+        </ul>
+        <a href="demo.html" class="cta-button">Try Free</a>
+    </nav>
+
+    <header class="page-header">
+        <h1>Try It Now - Interactive Demo</h1>
+        <p>Experience prediction markets with $1,000 in virtual credits</p>
+    </header>
+
+    <div class="demo-notice">
+        <span class="demo-notice-icon">🎮</span>
+        <div class="demo-notice-text">
+            <strong>This is a simulation demo</strong>
+            Use virtual credits to practice trading. No real money involved.
+        </div>
+    </div>
+
+    <div class="demo-container">
+        <div class="markets-section">
+            <div class="section-title">
+                <span>Active Markets</span>
+                <span style="font-size: 0.85rem; color: #64748b;">Click to select</span>
+            </div>
+            
+            <div class="market-card active" data-market="1">
+                <h4>Will Q1 Revenue exceed $5.5M?</h4>
+                <div class="market-status">
+                    <div class="price-bar">
+                        <div class="price-fill" style="width: 72%;"></div>
+                    </div>
+                    <span class="price-label">72% <span style="color: #22c55e;">▲</span></span>
+                </div>
+            </div>
+            
+            <div class="market-card" data-market="2">
+                <h4>Will new product launch by March 15?</h4>
+                <div class="market-status">
+                    <div class="price-bar">
+                        <div class="price-fill" style="width: 45%;"></div>
+                    </div>
+                    <span class="price-label">45% <span style="color: #ef4444;">▼</span></span>
+                </div>
+            </div>
+            
+            <div class="market-card" data-market="3">
+                <h4>Will customer churn stay below 3%?</h4>
+                <div class="market-status">
+                    <div class="price-bar">
+                        <div class="price-fill" style="width: 88%;"></div>
+                    </div>
+                    <span class="price-label">88% <span style="color: #22c55e;">▲</span></span>
+                </div>
+            </div>
+            
+            <div class="market-card" data-market="4">
+                <h4>Will we close Series B by Q2?</h4>
+                <div class="market-status">
+                    <div class="price-bar">
+                        <div class="price-fill" style="width: 62%;"></div>
+                    </div>
+                    <span class="price-label">62% <span style="color: #22c55e;">▲</span></span>
+                </div>
+            </div>
+            
+            <div class="market-card" data-market="5">
+                <h4>Will NPS score exceed 60?</h4>
+                <div class="market-status">
+                    <div class="price-bar">
+                        <div class="price-fill" style="width: 55%;"></div>
+                    </div>
+                    <span class="price-label">55% <span style="color: #ef4444;">▼</span></span>
+                </div>
+            </div>
+        </div>
+
+        <div class="trade-panel">
+            <div class="balance-display">
+                <span class="balance-label">Virtual Credits</span>
+                <span class="balance-value">$1,000</span>
+            </div>
+            
+            <h3>Trade</h3>
+            <div class="selected-market">
+                <span>Selected Market</span>
+                <h4>Will Q1 Revenue exceed $5.5M?</h4>
+            </div>
+            
+            <div class="trade-options">
+                <div class="trade-option selected">
+                    <span>Buy Yes</span>
+                    <strong>72¢</strong>
+                </div>
+                <div class="trade-option">
+                    <span>Buy No</span>
+                    <strong>28¢</strong>
+                </div>
+            </div>
+            
+            <div class="shares-section">
+                <label>Number of shares</label>
+                <input type="number" class="shares-input" value="10" min="1" max="100">
+                <div class="shares-info">Cost: $7.20 | Max profit: $2.80</div>
+            </div>
+            
+            <div class="your-position">
+                <div class="position-row">
+                    <span class="position-label">Your Position</span>
+                    <span class="position-value">0 Yes / 0 No</span>
+                </div>
+                <div class="position-row">
+                    <span class="position-label">Avg. Cost</span>
+                    <span class="position-value">-</span>
+                </div>
+            </div>
+            
+            <button class="trade-button">Place Trade</button>
+            <button class="trade-button sell">Close Position</button>
+        </div>
+    </div>
+
+    <section class="portfolio-section">
+        <div class="portfolio-header">
+            <h3>Your Portfolio</h3>
+            <span class="portfolio-value">$1,000</span>
+        </div>
+        <div class="portfolio-grid">
+            <div class="portfolio-card">
+                <h5>Q1 Revenue > $5.5M</h5>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Shares</span>
+                    <span class="portfolio-val">0</span>
+                </div>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Value</span>
+                    <span class="portfolio-val">$0.00</span>
+                </div>
+            </div>
+            <div class="portfolio-card">
+                <h5>Product Launch by Mar 15</h5>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Shares</span>
+                    <span class="portfolio-val">0</span>
+                </div>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Value</span>
+                    <span class="portfolio-val">$0.00</span>
+                </div>
+            </div>
+            <div class="portfolio-card">
+                <h5>Churn < 3%</h5>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Shares</span>
+                    <span class="portfolio-val">0</span>
+                </div>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Value</span>
+                    <span class="portfolio-val">$0.00</span>
+                </div>
+            </div>
+            <div class="portfolio-card">
+                <h5>Series B by Q2</h5>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Shares</span>
+                    <span class="portfolio-val">0</span>
+                </div>
+                <div class="portfolio-row">
+                    <span class="portfolio-label">Value</span>
+                    <span class="portfolio-val">$0.00</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="instructions-section">
+        <h3>How to Use This Demo</h3>
+        <ul class="instruction-list">
+            <li>Click on any market card to select it for trading</li>
+            <li>Choose "Buy Yes" if you think the outcome will happen, "Buy No" if not</li>
+            <li>Adjust the number of shares you want to purchase</li>
+            <li>Watch the price bar to see current market consensus</li>
+            <li>Track your portfolio value as markets move</li>
+            <li>Click "Place Trade" to execute your prediction</li>
+        </ul>
+    </section>
+
+    <section class="cta-section" style="margin-top: 2rem;">
+        <h2>Ready to Use This for Real?</h2>
+        <p>Start your 30-day free trial with your full team.</p>
+        <a href="demo.html" class="cta-button">Start Free Trial</a>
+    </section>
+
+    <footer>
+        <p>ForecastIQ - Executive Prediction Market Platform</p>
+        <p><a href="#">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></p>
+    </footer>
+
+    <script>
+        // Simple interactivity for demo
+        document.querySelectorAll('.market-card').forEach(card => {
+            card.addEventListener('click', function() {
+                document.querySelectorAll('.market-card').forEach(c => c.classList.remove('active'));
+                this.classList.add('active');
+            });
+        });
+
+        document.querySelectorAll('.trade-option').forEach(option => {
+            option.addEventListener('click', function() {
+                document.querySelectorAll('.trade-option').forEach(o => o.classList.remove('selected'));
+                this.classList.add('selected');
+            });
+        });
+    </script>
+</body>
+</html>

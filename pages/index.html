@@ -1,0 +1,319 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ForecastIQ - Executive Prediction Market Platform</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: #3b82f6; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #3b82f6; }
+        .cta-button {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .cta-button:hover { background: #2563eb; transform: translateY(-1px); }
+        
+        .hero {
+            background: white;
+            padding: 5rem 2rem;
+            text-align: center;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .hero h1 {
+            font-size: 3rem;
+            color: #0f172a;
+            margin-bottom: 1.5rem;
+            line-height: 1.2;
+        }
+        .hero h1 span { color: #3b82f6; }
+        .hero p {
+            font-size: 1.25rem;
+            color: #64748b;
+            max-width: 600px;
+            margin: 0 auto 2rem;
+        }
+        .hero-buttons {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+            flex-wrap: wrap;
+        }
+        .hero-button {
+            padding: 1rem 2rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .hero-button.primary { background: #3b82f6; color: white; }
+        .hero-button.primary:hover { background: #2563eb; }
+        .hero-button.secondary { background: white; color: #475569; border: 2px solid #e2e8f0; }
+        .hero-button.secondary:hover { border-color: #3b82f6; color: #3b82f6; }
+        
+        .trusted-section {
+            background: white;
+            padding: 3rem 2rem;
+            text-align: center;
+            border-top: 1px solid #e2e8f0;
+        }
+        .trusted-section p { color: #94a3b8; font-size: 0.9rem; margin-bottom: 1.5rem; }
+        .trusted-logos {
+            display: flex;
+            justify-content: center;
+            gap: 3rem;
+            flex-wrap: wrap;
+            opacity: 0.5;
+        }
+        .logo-placeholder {
+            padding: 0.75rem 1.5rem;
+            background: #f1f5f9;
+            border-radius: 8px;
+            color: #64748b;
+            font-weight: 600;
+        }
+        
+        .features-section { padding: 5rem 2rem; max-width: 1200px; margin: 0 auto; }
+        .section-header { text-align: center; margin-bottom: 3rem; }
+        .section-header h2 { font-size: 2rem; color: #0f172a; margin-bottom: 1rem; }
+        .section-header p { color: #64748b; max-width: 600px; margin: 0 auto; }
+        
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 1.5rem;
+        }
+        .feature-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 12px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+            transition: all 0.3s;
+        }
+        .feature-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.1); }
+        .feature-icon {
+            width: 48px;
+            height: 48px;
+            background: #eff6ff;
+            border-radius: 10px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            margin-bottom: 1rem;
+        }
+        .feature-card h3 { font-size: 1.1rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .feature-card p { color: #64748b; font-size: 0.9rem; }
+        
+        .use-cases-section {
+            background: white;
+            padding: 5rem 2rem;
+        }
+        .use-cases-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+            max-width: 1200px;
+            margin: 0 auto;
+        }
+        .use-case-card {
+            padding: 1.5rem;
+            background: #f8fafc;
+            border-radius: 12px;
+            border-left: 4px solid #3b82f6;
+        }
+        .use-case-card h4 { color: #0f172a; margin-bottom: 0.5rem; }
+        .use-case-card p { color: #64748b; font-size: 0.9rem; }
+        
+        .stats-section {
+            background: #0f172a;
+            padding: 4rem 2rem;
+            text-align: center;
+        }
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 2rem;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
+        .stat-item h3 { font-size: 2.5rem; color: white; margin-bottom: 0.5rem; }
+        .stat-item p { color: #94a3b8; }
+        
+        .cta-section {
+            background: #f8fafc;
+            padding: 5rem 2rem;
+            text-align: center;
+        }
+        .cta-section h2 { font-size: 2rem; color: #0f172a; margin-bottom: 1rem; }
+        .cta-section p { color: #64748b; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+        
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        footer a { color: #3b82f6; text-decoration: none; }
+        
+        @media (max-width: 768px) {
+            .hero h1 { font-size: 2rem; }
+            .nav-links { display: none; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">ForecastIQ</div>
+        <ul class="nav-links">
+            <li><a href="index.html" class="active">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="demo.html">Demo</a></li>
+        </ul>
+        <a href="demo.html" class="cta-button">Try Free</a>
+    </nav>
+
+    <section class="hero">
+        <h1>Forecast Better. <span>Decide Faster.</span></h1>
+        <p>The prediction market platform for executive teams. Turn strategic uncertainty into quantifiable forecasts with real-time market consensus.</p>
+        <div class="hero-buttons">
+            <a href="demo.html" class="hero-button primary">Try Demo</a>
+            <a href="pricing.html" class="hero-button secondary">View Pricing</a>
+        </div>
+    </section>
+
+    <section class="trusted-section">
+        <p>Trusted by forward-thinking companies</p>
+        <div class="trusted-logos">
+            <div class="logo-placeholder">ACME Corp</div>
+            <div class="logo-placeholder">TechStart</div>
+            <div class="logo-placeholder">Global Inc</div>
+            <div class="logo-placeholder">InnovateCo</div>
+            <div class="logo-placeholder">Future Labs</div>
+        </div>
+    </section>
+
+    <section class="features-section">
+        <div class="section-header">
+            <h2>Why Prediction Markets?</h2>
+            <p>Transform executive intuition into actionable insights through collective intelligence.</p>
+        </div>
+        <div class="features-grid">
+            <div class="feature-card">
+                <div class="feature-icon">🎯</div>
+                <h3>Quantify Uncertainty</h3>
+                <p>Replace vague predictions with probabilistic forecasts that track confidence over time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">👥</div>
+                <h3>Team Alignment</h3>
+                <p>Surface hidden disagreements and build consensus through transparent market dynamics.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📈</div>
+                <h3>Track Accuracy</h3>
+                <p>Learn from outcomes. Identify your most calibrated forecasters over time.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">⚡</div>
+                <h3>Real-Time Signals</h3>
+                <p>Market prices update instantly as new information emerges.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">📊</div>
+                <h3>Beautiful Dashboards</h3>
+                <p>Visualize market trends, forecast accuracy, and team performance.</p>
+            </div>
+            <div class="feature-card">
+                <div class="feature-icon">🔒</div>
+                <h3>Enterprise Ready</h3>
+                <p>SSO, audit trails, and role-based access for secure team deployment.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="use-cases-section">
+        <div class="section-header">
+            <h2>Use Cases</h2>
+            <p>Apply prediction markets to any strategic decision.</p>
+        </div>
+        <div class="use-cases-grid">
+            <div class="use-case-card">
+                <h4>Quarterly Forecasting</h4>
+                <p>Predict revenue, metrics, and KPIs with market-driven consensus.</p>
+            </div>
+            <div class="use-case-card">
+                <h4>Product Launch Timing</h4>
+                <p>Forecast launch dates and market reception before committing.</p>
+            </div>
+            <div class="use-case-card">
+                <h4>Strategic Initiatives</h4>
+                <p>Assess probability of success for major projects and initiatives.</p>
+            </div>
+            <div class="use-case-card">
+                <h4>Risk Assessment</h4>
+                <p>Quantify likelihood of risks and prepare mitigations proactively.</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="stats-section">
+        <div class="stats-grid">
+            <div class="stat-item">
+                <h3>92%</h3>
+                <p>Forecast Accuracy Improvement</p>
+            </div>
+            <div class="stat-item">
+                <h3>40%</h3>
+                <p>Faster Decision Making</p>
+            </div>
+            <div class="stat-item">
+                <h3>500+</h3>
+                <p>Companies Using Platform</p>
+            </div>
+            <div class="stat-item">
+                <h3>$2M+</h3>
+                <p>Value of Forecasts Traded</p>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Transform Your Decision-Making?</h2>
+        <p>Start using prediction markets in your executive meetings today.</p>
+        <a href="demo.html" class="cta-button">Try Free for 30 Days</a>
+    </section>
+
+    <footer>
+        <p>ForecastIQ - Executive Prediction Market Platform</p>
+        <p><a href="#">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></p>
+    </footer>
+</body>
+</html>

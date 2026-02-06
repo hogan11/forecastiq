@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>How It Works - Executive Prediction Market</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: #3b82f6; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #3b82f6; }
+        .cta-button {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .cta-button:hover { background: #2563eb; transform: translateY(-1px); }
+        
+        .page-header {
+            background: white;
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+        }
+        .page-header h1 { font-size: 2.5rem; color: #0f172a; margin-bottom: 1rem; }
+        .page-header p { font-size: 1.25rem; color: #64748b; max-width: 600px; margin: 0 auto; }
+        
+        .steps-section { padding: 4rem 2rem; max-width: 1000px; margin: 0 auto; }
+        
+        .step {
+            display: flex;
+            gap: 3rem;
+            align-items: center;
+            margin-bottom: 4rem;
+            opacity: 0;
+            transform: translateY(20px);
+            animation: fadeInUp 0.6s ease forwards;
+        }
+        .step:nth-child(1) { animation-delay: 0.1s; }
+        .step:nth-child(2) { animation-delay: 0.2s; }
+        .step:nth-child(3) { animation-delay: 0.3s; }
+        .step:nth-child(4) { animation-delay: 0.4s; }
+        .step:nth-child(5) { animation-delay: 0.5s; }
+        
+        @keyframes fadeInUp {
+            to { opacity: 1; transform: translateY(0); }
+        }
+        
+        .step:nth-child(even) { flex-direction: row-reverse; }
+        .step-number {
+            width: 60px;
+            height: 60px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 1.5rem;
+            font-weight: 700;
+            flex-shrink: 0;
+        }
+        .step-content { flex: 1; }
+        .step-content h3 { font-size: 1.5rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .step-content p { color: #64748b; margin-bottom: 1rem; }
+        .step-content ul { list-style: none; color: #475569; }
+        .step-content li { padding: 0.25rem 0; padding-left: 1.5rem; position: relative; }
+        .step-content li::before { content: "✓"; position: absolute; left: 0; color: #22c55e; }
+        .step-visual {
+            width: 300px;
+            height: 200px;
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 3rem;
+        }
+        
+        .theory-section {
+            background: white;
+            padding: 4rem 2rem;
+            margin-top: 2rem;
+        }
+        .theory-content {
+            max-width: 800px;
+            margin: 0 auto;
+        }
+        .theory-content h2 { font-size: 2rem; color: #0f172a; text-align: center; margin-bottom: 2rem; }
+        .theory-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 1.5rem;
+        }
+        .theory-card {
+            background: #f8fafc;
+            padding: 1.5rem;
+            border-radius: 10px;
+            border-left: 4px solid #3b82f6;
+        }
+        .theory-card h4 { color: #0f172a; margin-bottom: 0.5rem; }
+        .theory-card p { color: #64748b; font-size: 0.9rem; }
+        
+        .cta-section {
+            background: #0f172a;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: white;
+        }
+        .cta-section h2 { font-size: 2rem; margin-bottom: 1rem; }
+        .cta-section p { color: #94a3b8; margin-bottom: 2rem; max-width: 500px; margin-left: auto; margin-right: auto; }
+        .cta-section .cta-button { background: #3b82f6; }
+        
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        footer a { color: #3b82f6; text-decoration: none; }
+        
+        @media (max-width: 768px) {
+            .step, .step:nth-child(even) { flex-direction: column; text-align: center; }
+            .step-visual { width: 100%; }
+        }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">ForecastIQ</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="how-it-works.html" class="active">How It Works</a></li>
+            <li><a href="pricing.html">Pricing</a></li>
+            <li><a href="demo.html">Demo</a></li>
+        </ul>
+        <a href="demo.html" class="cta-button">Try Free</a>
+    </nav>
+
+    <header class="page-header">
+        <h1>How Prediction Markets Work</h1>
+        <p>Transform executive intuition into quantifiable, tradeable forecasts</p>
+    </header>
+
+    <section class="steps-section">
+        <div class="step">
+            <div class="step-content">
+                <h3>1. Create a Market</h3>
+                <p>Start by framing a question as a binary outcome. Your team members can then buy or sell shares based on their belief about the outcome.</p>
+                <ul>
+                    <li>"Will Q4 revenue exceed $5M?"</li>
+                    <li>"Will the project launch by March 1st?"</li>
+                    <li>"Will we achieve 95% customer satisfaction?"</li>
+                </ul>
+            </div>
+            <div class="step-visual">🎯</div>
+        </div>
+
+        <div class="step">
+            <div class="step-content">
+                <h3>2. Stake Positions</h3>
+                <p>Team members use play money to stake on their predictions. The more confident, the more they can invest.</p>
+                <ul>
+                    <li>High confidence = buy more shares at current price</li>
+                    <li>Low confidence = sell shares or stay out</li>
+                    <li>Watch consensus emerge in real-time</li>
+                </ul>
+            </div>
+            <div class="step-visual">💰</div>
+        </div>
+
+        <div class="step">
+            <div class="step-content">
+                <h3>3. Trade & Refine</h3>
+                <p>As new information emerges, market prices adjust. Traders can update their positions.</p>
+                <ul>
+                    <li>New data = price moves up or down</li>
+                    <li>Encourage evidence-based arguments</li>
+                    <li>See who's most calibrated over time</li>
+                </ul>
+            </div>
+            <div class="step-visual">📊</div>
+        </div>
+
+        <div class="step">
+            <div class="step-content">
+                <h3>4. Settle the Market</h3>
+                <p>When the outcome becomes clear, the market is settled. Share values convert to points based on accuracy.</p>
+                <ul>
+                    <li>Correct predictions = points earned</li>
+                    <li>Track leaderboards and accuracy trends</li>
+                    <li>Learn from over/under confidence patterns</li>
+                </ul>
+            </div>
+            <div class="step-visual">✅</div>
+        </div>
+
+        <div class="step">
+            <div class="step-content">
+                <h3>5. Review & Learn</h3>
+                <p>Use settled markets to improve future forecasting. Celebrate accurate forecasters and analyze errors.</p>
+                <ul>
+                    <li>Identify systematic biases</li>
+                    <li>Recognize pattern-matched experts</li>
+                    <li>Improve calibration over time</li>
+                </ul>
+            </div>
+            <div class="step-visual">📈</div>
+        </div>
+    </section>
+
+    <section class="theory-section">
+        <div class="theory-content">
+            <h2>The Science Behind Prediction Markets</h2>
+            <div class="theory-grid">
+                <div class="theory-card">
+                    <h4>Wisdom of Crowds</h4>
+                    <p>Aggregated group judgments often outperform individual experts, even expert predictions.</p>
+                </div>
+                <div class="theory-card">
+                    <h4>Incentivized Honesty</h4>
+                    <p>Real stakes (even play money) encourage people to research and think carefully before predicting.</p>
+                </div>
+                <div class="theory-card">
+                    <h4>Market Efficiency</h4>
+                    <p>Market prices reflect all available information. Price changes signal new data.</p>
+                </div>
+                <div class="theory-card">
+                    <h4>Calibration Training</h4>
+                    <p>Regular feedback on prediction accuracy improves forecasting skills over time.</p>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Get Started?</h2>
+        <p>Set up your first prediction market in minutes.</p>
+        <a href="demo.html" class="cta-button">Try Free for 30 Days</a>
+    </section>
+
+    <footer>
+        <p>ForecastIQ - Executive Prediction Market Platform</p>
+        <p><a href="#">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></p>
+    </footer>
+</body>
+</html>

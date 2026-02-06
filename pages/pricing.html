@@ -1,0 +1,294 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pricing - Executive Prediction Market</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+            background: #f8fafc;
+            color: #1e293b;
+            line-height: 1.6;
+        }
+        nav {
+            background: white;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.1);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+        .logo { font-weight: 700; font-size: 1.5rem; color: #3b82f6; }
+        .nav-links { display: flex; gap: 2rem; list-style: none; }
+        .nav-links a { text-decoration: none; color: #64748b; font-weight: 500; transition: color 0.2s; }
+        .nav-links a:hover, .nav-links a.active { color: #3b82f6; }
+        .cta-button {
+            background: #3b82f6;
+            color: white;
+            padding: 0.75rem 1.5rem;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 600;
+            transition: all 0.2s;
+        }
+        .cta-button:hover { background: #2563eb; transform: translateY(-1px); }
+        
+        .page-header {
+            background: white;
+            padding: 4rem 2rem 3rem;
+            text-align: center;
+        }
+        .page-header h1 { font.5rem; color: #0-size: 2f172a; margin-bottom: 1rem; }
+        .page-header p { font-size: 1.25rem; color: #64748b; max-width: 600px; margin: 0 auto; }
+        
+        .pricing-toggle {
+            display: flex;
+            justify-content: center;
+            gap: 1rem;
+            margin: 2rem 0;
+            align-items: center;
+        }
+        .toggle-label { color: #64748b; font-weight: 500; }
+        .toggle-label.active { color: #0f172a; }
+        
+        .pricing-section { padding: 4rem 2rem; max-width: 1200px; margin: 0 auto; }
+        
+        .pricing-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+        
+        .pricing-card {
+            background: white;
+            border-radius: 16px;
+            padding: 2rem;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+            position: relative;
+            transition: all 0.3s;
+        }
+        .pricing-card:hover { transform: translateY(-4px); box-shadow: 0 12px 24px rgba(0,0,0,0.12); }
+        .pricing-card.popular {
+            border: 2px solid #3b82f6;
+        }
+        .popular-badge {
+            position: absolute;
+            top: -12px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: #3b82f6;
+            color: white;
+            padding: 0.25rem 1rem;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        
+        .plan-name { font-size: 1.25rem; color: #0f172a; margin-bottom: 0.5rem; }
+        .plan-price { font-size: 3rem; font-weight: 700; color: #0f172a; }
+        .plan-price span { font-size: 1rem; color: #64748b; font-weight: 400; }
+        .plan-desc { color: #64748b; margin-bottom: 1.5rem; font-size: 0.9rem; }
+        
+        .plan-features { list-style: none; margin-bottom: 2rem; }
+        .plan-features li {
+            padding: 0.5rem 0;
+            padding-left: 1.75rem;
+            position: relative;
+            color: #475569;
+        }
+        .plan-features li::before {
+            content: "✓";
+            position: absolute;
+            left: 0;
+            color: #22c55e;
+            font-weight: 600;
+        }
+        .plan-features li.disabled { color: #94a3b8; }
+        .plan-features li.disabled::before { content: "✕"; color: #cbd5e1; }
+        
+        .plan-button {
+            display: block;
+            text-align: center;
+            padding: 0.75rem;
+            border-radius: 8px;
+            font-weight: 600;
+            text-decoration: none;
+            transition: all 0.2s;
+        }
+        .plan-button.primary {
+            background: #3b82f6;
+            color: white;
+        }
+        .plan-button.primary:hover { background: #2563eb; }
+        .plan-button.secondary {
+            background: #f1f5f9;
+            color: #475569;
+        }
+        .plan-button.secondary:hover { background: #e2e8f0; }
+        
+        .enterprise-section {
+            background: white;
+            border-radius: 16px;
+            padding: 3rem;
+            text-align: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+        }
+        .enterprise-section h3 { font-size: 1.75rem; color: #0f172a; margin-bottom: 1rem; }
+        .enterprise-section p { color: #64748b; margin-bottom: 2rem; max-width: 600px; margin-left: auto; margin-right: auto; }
+        
+        .faq-section { padding: 4rem 2rem; max-width: 800px; margin: 0 auto; }
+        .faq-section h2 { font-size: 2rem; color: #0f172a; text-align: center; margin-bottom: 3rem; }
+        
+        .faq-item {
+            background: white;
+            border-radius: 10px;
+            padding: 1.5rem;
+            margin-bottom: 1rem;
+            box-shadow: 0 2px 4px rgba(0,0,0,0.05);
+        }
+        .faq-item h4 { color: #0f172a; margin-bottom: 0.5rem; }
+        .faq-item p { color: #64748b; font-size: 0.95rem; }
+        
+        .cta-section {
+            background: #0f172a;
+            padding: 4rem 2rem;
+            text-align: center;
+            color: white;
+        }
+        .cta-section h2 { font-size: 2rem; margin-bottom: 1rem; }
+        .cta-section p { color: #94a3b8; margin-bottom: 2rem; }
+        
+        footer {
+            background: #0f172a;
+            color: #94a3b8;
+            padding: 3rem 2rem;
+            text-align: center;
+        }
+        footer a { color: #3b82f6; text-decoration: none; }
+    </style>
+</head>
+<body>
+    <nav>
+        <div class="logo">ForecastIQ</div>
+        <ul class="nav-links">
+            <li><a href="index.html">Home</a></li>
+            <li><a href="features.html">Features</a></li>
+            <li><a href="how-it-works.html">How It Works</a></li>
+            <li><a href="pricing.html" class="active">Pricing</a></li>
+            <li><a href="demo.html">Demo</a></li>
+        </ul>
+        <a href="demo.html" class="cta-button">Try Free</a>
+    </nav>
+
+    <header class="page-header">
+        <h1>Simple, Transparent Pricing</h1>
+        <p>Choose the plan that fits your team's forecasting needs</p>
+        
+        <div class="pricing-toggle">
+            <span class="toggle-label active">Monthly</span>
+            <span class="toggle-label">Annual</span>
+            <span style="color: #22c55e; font-size: 0.85rem;">Save 20%</span>
+        </div>
+    </header>
+
+    <section class="pricing-section">
+        <div class="pricing-grid">
+            <div class="pricing-card">
+                <h3 class="plan-name">Starter</h3>
+                <div class="plan-price">$49<span>/month</span></div>
+                <p class="plan-desc">Perfect for small teams getting started with prediction markets.</p>
+                <ul class="plan-features">
+                    <li>Up to 10 team members</li>
+                    <li>Unlimited markets</li>
+                    <li>Basic analytics dashboard</li>
+                    <li>Email support</li>
+                    <li class="disabled">Custom branding</li>
+                    <li class="disabled">API access</li>
+                    <li class="disabled">SSO integration</li>
+                </ul>
+                <a href="demo.html" class="plan-button secondary">Start Free Trial</a>
+            </div>
+
+            <div class="pricing-card popular">
+                <span class="popular-badge">Most Popular</span>
+                <h3 class="plan-name">Professional</h3>
+                <div class="plan-price">$149<span>/month</span></div>
+                <p class="plan-desc">For growing teams that need advanced features and insights.</p>
+                <ul class="plan-features">
+                    <li>Up to 50 team members</li>
+                    <li>Unlimited markets</li>
+                    <li>Advanced analytics & reports</li>
+                    <li>Priority support</li>
+                    <li>Custom branding</li>
+                    <li>API access</li>
+                    <li class="disabled">SSO integration</li>
+                </ul>
+                <a href="demo.html" class="plan-button primary">Start Free Trial</a>
+            </div>
+
+            <div class="pricing-card">
+                <h3 class="plan-name">Enterprise</h3>
+                <div class="plan-price">$399<span>/month</span></div>
+                <p class="plan-desc">For large organizations with security and compliance needs.</p>
+                <ul class="plan-features">
+                    <li>Unlimited team members</li>
+                    <li>Unlimited markets</li>
+                    <li>Full analytics suite</li>
+                    <li>Dedicated support</li>
+                    <li>Custom branding</li>
+                    <li>Full API access</li>
+                    <li>SSO & SCIM integration</li>
+                </ul>
+                <a href="demo.html" class="plan-button secondary">Contact Sales</a>
+            </div>
+        </div>
+
+        <div class="enterprise-section">
+            <h3>Need a Custom Solution?</h3>
+            <p>Large organizations with specific requirements can contact us for custom pricing and deployment options.</p>
+            <a href="#" class="cta-button">Talk to Sales</a>
+        </div>
+    </section>
+
+    <section class="faq-section">
+        <h2>Frequently Asked Questions</h2>
+        
+        <div class="faq-item">
+            <h4>Can I change plans later?</h4>
+            <p>Yes, you can upgrade or downgrade at any time. Changes take effect on your next billing cycle.</p>
+        </div>
+        
+        <div class="faq-item">
+            <h4>What happens after the free trial?</h4>
+            <p>After your 30-day trial ends, you can choose to subscribe or continue with limited free features.</p>
+        </div>
+        
+        <div class="faq-item">
+            <h4>Is my data secure?</h4>
+            <p>Absolutely. We use industry-standard encryption and offer enterprise-grade security options including SSO.</p>
+        </div>
+        
+        <div class="faq-item">
+            <h4>Can I export my data?</h4>
+            <p>Yes, all plans include data export capabilities in CSV and PDF formats.</p>
+        </div>
+    </section>
+
+    <section class="cta-section">
+        <h2>Ready to Transform Your Forecasting?</h2>
+        <p>Start your free 30-day trial today. No credit card required.</p>
+        <a href="demo.html" class="cta-button">Start Free Trial</a>
+    </section>
+
+    <footer>
+        <p>ForecastIQ - Executive Prediction Market Platform</p>
+        <p><a href="#">Privacy</a> | <a href="#">Terms</a> | <a href="#">Contact</a></p>
+    </footer>
+</body>
+</html>
