@@ -1,0 +1,172 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+// User model for authentication and reputation tracking
+model User {
+  id              String   @id @default(cuid())
+  email           String   @unique
+  name            String
+  role            UserRole @default(EXECUTIVE)
+  image           String?
+  
+  // Reputation and accuracy tracking
+  reputationScore Int      @default(50)
+  accuracyScore   Float    @default(0.0)
+  totalPredictions Int     @default(0)
+  correctPredictions Int    @default(0)
+  
+  // Relations
+  marketsCreated  Market[] @relation("MarketCreator")
+  votes          Vote[]
+  a3Reports     A3Report[]
+  createdAt      DateTime @default(now())
+  updatedAt      DateTime @updatedAt
+}
+
+enum UserRole {
+  CEO
+  COO
+  PROGRAM_MANAGER
+  EXECUTIVE
+}
+
+// Market model for prediction markets
+model Market {
+  id              String      @id @default(cuid())
+  title           String
+  description     String?
+  ttiMetric       String      // Target to Improve metric
+  targetThreshold String
+  targetValue     Float
+  
+  // Timing
+  status          MarketStatus @default(PENDING)
+  scheduledStart  DateTime?
+  startTime       DateTime?
+  endTime         DateTime?
+  votingDuration  Int         @default(300) // seconds
+  
+  // QR and URL for voting
+  qrCodeUrl       String?
+  uniqueUrl       String?     @unique
+  
+  // Relations
+  createdById     String
+  createdBy       User        @relation("MarketCreator", fields: [createdById], references: [id])
+  votes           Vote[]
+  results         MarketResult?
+  a3Reports       A3Report[]
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum MarketStatus {
+  PENDING
+  ACTIVE
+  CLOSED
+  SETTLED
+}
+
+// Vote model for anonymous voting
+model Vote {
+  id          String   @id @default(cuid())
+  marketId    String
+  market      Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  userId      String
+  user        User     @relation(fields: [userId], references: [id])
+  
+  choice      VoteChoice
+  confidence  Int?     // Optional confidence level 1-100
+  rationale  String?  // Optional explanation
+  
+  // Privacy - votes are anonymous in UI
+  isAnonymous Boolean  @default(true)
+  
+  createdAt   DateTime @default(now())
+}
+
+enum VoteChoice {
+  YES
+  NO
+}
+
+// Market result for storing outcomes
+model MarketResult {
+  id            String   @id @default(cuid())
+  marketId      String   @unique
+  market        Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  
+  yesVotes      Int      @default(0)
+  noVotes       Int      @default(0)
+  yesPercentage Float    @default(0.0)
+  noPercentage  Float    @default(0.0)
+  totalVotes    Int      @default(0)
+  
+  finalOutcome  Outcome?
+  settledAt     DateTime?
+}
+
+enum Outcome {
+  YES
+  NO
+  PENDING
+}
+
+// A3 Report for problem solving
+model A3Report {
+  id              String   @id @default(cuid())
+  marketId        String
+  market          Market   @relation(fields: [marketId], references: [id], onDelete: Cascade)
+  createdById     String
+  createdBy       User     @relation(fields: [createdById], references: [id])
+  
+  problemStatement String
+  background       String?
+  currentState     String
+  targetCondition  String
+  rootCauseAnalysis String?
+  countermeasures  Countermeasure[]
+  plan             String?
+  followUpDate    DateTime?
+  status          A3Status @default(DRAFT)
+  
+  createdAt       DateTime @default(now())
+  updatedAt       DateTime @updatedAt
+}
+
+enum A3Status {
+  DRAFT
+  IN_PROGRESS
+  COMPLETED
+}
+
+// Countermeasure model for A3 action items
+model Countermeasure {
+  id            String   @id @default(cuid())
+  a3ReportId   String
+  a3Report     A3Report @relation(fields: [a3ReportId], references: [id], onDelete: Cascade)
+  
+  description   String
+  owner         String?
+  dueDate       DateTime?
+  status        CountermeasureStatus @default(PENDING)
+  
+  createdAt     DateTime @default(now())
+  updatedAt     DateTime @updatedAt
+}
+
+enum CountermeasureStatus {
+  PENDING
+  IN_PROGRESS
+  COMPLETED
+}
